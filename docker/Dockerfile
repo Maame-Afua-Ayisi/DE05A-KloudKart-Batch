@@ -30,8 +30,8 @@ RUN --mount=type=secret,id=ca,required=false \
     CA=$([ -f /run/secrets/ca ] && echo /run/secrets/ca || echo /etc/ssl/certs/ca-certificates.crt) \
     && python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --cert "$CA" --no-cache-dir \
-        "pyspark==${SPARK_VERSION}" "pandas==3.0.*" "pyarrow==23.*" "numpy==2.*" \
-        jupyterlab pytest
+        "pyspark==${SPARK_VERSION}" "pandas==3.0.6" "pyarrow==23.0.1" "numpy==2.5.5" \
+        jupyterlab "pytest==9.2.0"
 
 RUN (getent passwd 1000 && userdel -r $(getent passwd 1000 | cut -d: -f1) || true) \
     && useradd -m -u 1000 -g 100 -s /bin/bash jovyan \

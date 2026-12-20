@@ -26,7 +26,8 @@ and 2 GB for the Pandas baseline):
   restarted and the OS page cache dropped first) plus 3 warm runs back to back, nothing else running; the **median
   of the warm runs** is the headline figure and **Worst** is the slowest of all runs, cold included. Code changes
   were measured as **A/B pairs**, old and new code alternately back to back, because sets taken hours apart differ
-  by up to 20% for the same work. 3× runs are single runs (about 30 minutes and up to 29 GB of disk each). With
+  by up to 20% for the same work. 3× runs are single runs (about 30 minutes each on the development machine, 2 hours on the laptop, and up to
+  29 GB of disk). With
   3–4 runs per scenario no p95 can be estimated, so the p95 column is "—". Tuning changed one setting per run and
   kept failed attempts.
 - **How to reproduce.** `tools/final_runs.sh full` and `tools/final_runs.sh month 2025-12` (1 cold + 3 warm, with
