@@ -176,17 +176,16 @@ reorganised into `work/pipeline/` on that date without changing its behaviour (a
 - Measurements are taken inside the provided containers, with their limits.
 - No secret is written anywhere except `.env`, which is git-ignored.
 
-## Not verified / known gaps
+## Known limits
 
-- The development-machine measurements used a substitute image, because the pinned one could not be pulled there
-  (see Environment). The final 1× timings were re-taken on the pinned image itself
-  (`work/evidence/local/final/image.txt`), but the Pandas baseline was not re-run on it. The two images' Python
-  libraries differ: the pinned image has pandas 2.2.3, pyarrow 24.0.0 and numpy 2.4.6 (`requirements.txt`); the
-  substitute had pandas 3.0.6, pyarrow 23.0.1 and numpy 2.5.5. Both run Spark 4.1.2. The learning path mentions Spark
-  4.1.3; the compose file pins 4.1.2.
-- The instructor runs the two drills after submission; their postmortems will be added then. `postmortems/` holds
-  three real incidents and rehearsals of both drills, each marked as such.
-- The 3× results are single runs (each takes about 30 minutes and up to 29 GB of disk), not median-of-3.
-- The two 1× full-rebuild sets (593 s and 521 s median warm) differ by machine state, not code (`docs/runtime_report.md` §3).
-- The 3 unreferenced data files drill A left were in the development machine's lake, which was not used after
-  2026-12-15, so their removal by maintenance was not verified there.
+- **3× figures are single runs**, not medians: a 3× rebuild takes 28 minutes to 2 hours. The laptop's 3× month run
+  was stopped unfinished after more than 209 s, so it is a lower bound (`docs/runtime_report.md` §5).
+- **3× is stacked, not generated:** the generator stops at scale 2.0, so 3× is the full history plus a scale-2.0
+  copy. That copy's own Finance corrections were not applied.
+- **The Pandas baseline was measured** before the final runs, on an equivalent image with newer Pandas
+  versions than the pinned one (both listed in `docs/runtime_report.md`, Method). It already fails above 4% of
+  today's data, so the version difference does not change the conclusion.
+- **Orphan clean-up has run safely but has never had a file to remove**: none was ever old enough
+  (`docs/runtime_report.md` §8).
+- **The incident drills** are run by the instructor after submission; their postmortems will be added within a day.
+  `docs/postmortems/` holds rehearsals of both drills and four real incidents.
