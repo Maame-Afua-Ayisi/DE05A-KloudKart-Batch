@@ -575,9 +575,29 @@ The live tables were unchanged by it: `events` kept its 732 files and 107,493,89
 rebuild keeps the previous version's 1.7 GB of event files, and this growth is what filled the disk twice
 (postmortems 2026-12-13 and 2026-12-14).
 
-**Unreferenced-file clean-up removed 0 files in every recorded run.** No run had files past the 72-hour cut-off:
-the files drill A left on 2026-12-13 reached it on 2026-12-16, after the development machine was last used. The
-clean-up is therefore shown to run safely, not yet to remove anything.
+**On the submission laptop, 2026-12-20** (`maintenance-20261220T140826-044cf4.json`, log in
+`work/evidence/local/maintenance/maintenance_laptop.log`; 260.7 s). After a week of full rebuilds and timing runs,
+run with `--expire-older-than-days 1 --retain-last 5`: the default keeps 7 days, and every snapshot was younger.
+A dry run first (`maintenance-20261220T135912-b11956.json`) reported the same tables and removed nothing.
+
+| Table | Snapshots before → after | Data files on disk before → after | On disk before → after |
+|---|---|---|---|
+| `events` | 22 → 5 | 9,032 → 825 | 20,436 MiB → 1,937 MiB |
+| `order_lines` | 23 → 7 | 297 → 52 | 1,352 MiB → 241 MiB |
+| `daily_category_metrics` | 22 → 5 | 346 → 29 | 3 MiB → < 1 MiB |
+| `pipeline_runs` (also compacted) | 53 → 5 | 52 → 32 (live files 31 → 1) | < 1 MiB |
+
+**19.2 GiB freed (21.3 → 2.1 GiB across all tables), and nothing a reader uses changed.** Checked after the run:
+`events` 107,493,893 rows, `order_lines` 5,089,479, `promo_performance` 74, the same as before; the tagged versions
+still read (`order_lines` at `fc-2026-09-18-before` and at `last-good`, `events` at `last-good`), because a tagged
+snapshot is never expired. `order_lines` keeps 7 snapshots, not 5, for that reason.
+
+**Unreferenced-file clean-up removed 0 files, on both machines and in every run.** The files that killed or stopped
+runs leave behind are of two kinds. Files a killed task wrote and never committed are true orphans; drill A left 3
+on the development machine, which was not used again after they passed the 72-hour cut-off. Files written to an
+audit branch that was later dropped are not orphans: the branch's snapshots stay in the table's history until
+expiry, so expiry, not orphan clean-up, removed them here (part of the 9,032 → 825). The orphan step is shown to run
+safely; it has not yet had a file old enough to remove.
 
 ## Caveats
 

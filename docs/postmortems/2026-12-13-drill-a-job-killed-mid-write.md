@@ -83,4 +83,4 @@ someone has to look (see Contributing factors).
 | Runbook §1/§4: identify the live version from `.refs` (`main`), not from the newest snapshot | done |
 | Runbook §4: tag retention corrected (`fc-*`/`cr-*` 10 years, `last-good` 90 days); §4 rehearsal linked | done |
 | Runbook §2 step 3 (remove leaked scratch files) confirmed in practice | done; used again on the submission laptop on 2026-12-17 (6.7 GB removed after two runs stopped by hand) |
-| The 3 unreferenced files are removed by `./kloudkart maintenance` once older than 72 hours | not verified: they were in the development machine's lake, which was not used after 2026-12-15. Pending: the same clean-up shown on the submission laptop's lake, whose two runs stopped by hand on 2026-12-16/17 left unreferenced files |
+| The 3 unreferenced files are removed by `./kloudkart maintenance` once older than 72 hours | not verified: they were in the development machine's lake, which was not used after 2026-12-15. On the submission laptop (2026-12-20) the two runs stopped by hand left no true orphans: their files sat on dropped audit branches and were removed by snapshot expiry (runtime report §8) |
