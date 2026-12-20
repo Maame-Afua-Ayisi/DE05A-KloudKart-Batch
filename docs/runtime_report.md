@@ -490,10 +490,11 @@ the de-duplication no longer fits in execution memory: it spilled 62 GiB in memo
 sat at 5.7 of its 6 GiB, and the stage took 68.6 minutes, 56% of the run. On this laptop a 3× rebuild therefore needs
 **more memory first**, not only more cores: about 6× the time budget is missing (7,294 / 1,200 s).
 
-**One difference not explained:** this run's reconciliation reports **0** Finance corrections applied, where the
-development machine's 3× run and every laptop 1× run report 1,884. Row counts are identical; the promotion table in
-`kk_3x` was not compared, so the 3× promotion figures on the laptop should not be used. The timing is unaffected
-(corrections are a small join).
+**Finance corrections: 0 applied in this run, against 1,884 elsewhere. Explained, not a defect.** The rebuild applies
+corrections from the `finance_corrections` table, which `./kloudkart corrections` loads. On the laptop that job was
+run for `kk` (1,891 rows) but never for `kk_3x` (0 rows, checked after the run). Row counts are unaffected, and the
+timing barely (corrections are a small join), but the 3× promotion figures on the laptop lack the correction and
+should not be used.
 
 A first attempt (`status: failed`, 69.7 s in `timings.jsonl`) stopped at once on a path error in my command: the
 data folders were given as bare names, not full paths. Nothing was written.
