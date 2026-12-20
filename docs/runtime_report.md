@@ -70,7 +70,7 @@ from `.env` and run `docker compose up -d`. The final 1× timings (§3.0) were t
 | Full rebuild, 1×, submission laptop, 16 Dec set stopped after warm1 | 2 | — | — | 950.3 s (cold); warm1 888.0 s | ✅ |
 | **One month (2025-12, largest), 1×, submission laptop**, timing set, 17 Dec | 4 | **128.9 s (2.1 min)** | — | 150.9 s (cold) | ✅ < 180 s |
 | **Full rebuild, 3×, submission laptop**, cold, 20 Dec | 1 | **7,293.9 s (2 h 2 min)** | — | 7,293.9 s | ❌ missed by 1 h 42 min (§5) |
-| One month, 3×, submission laptop | — | *estimate* 215–240 s | — | — | ❌ estimate (§5): would likely miss |
+| One month, 3×, submission laptop, cold, stopped unfinished | 1 | — | — | > 209 s (lower bound) | ❌ misses (§5) |
 | Dev machine: full rebuild, 1×, final code (write-audit-publish), A/B warm | 3 | 492.2 s (8.2 min) | — | 541.2 s | ✅ < 1,200 s |
 | Dev machine: full rebuild, 1×, final code, timing set (1 cold + 3 warm) | 4 | 535.8 s | — | 541.7 s (cold 498.3 s) | ✅ |
 | Dev machine: full rebuild, 1×, before write-audit-publish, timing set | 4 | 521.2 s | — | 633.0 s (cold) | ✅ |
@@ -461,7 +461,7 @@ grows with the whole history, not with the month.
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
 | Full rebuild < 20 min | ✅ **submission laptop: 919.5 s median warm, worst 1,156.3 s** (one earlier first run 1,229 s). Development machine: 492 s median warm with write-audit-publish (A/B; old code 617 s back to back); earlier sets 521 / 593 s, cold 498–655 s | ❌ development machine: **1,668 s (27.8 min)** with write-audit-publish, single cold run (12-15); 1,762 s before it. Laptop: **7,294 s (2 h 2 min)**, measured, cold |
-| One-month reprocess < 3 min | ✅ **submission laptop: 128.9 s median warm, worst 150.9 s (cold).** Development machine: 72.9 s median warm with write-audit-publish (A/B; old code 82.4 s); 80.3 / 81.0 s median in the timing sets, cold 85.6 / 88.3 s; first run after a host reboot 163.8 s (12-15; 215.9 s before the partial promotion refresh) | ✅ development machine: **136.4 s median warm, 138.7 s after a container restart** with write-audit-publish; before it 160.3 / 188.9 s, and 220.8 s before the partial promotion refresh. ❌ Laptop: *estimated* 215–240 s |
+| One-month reprocess < 3 min | ✅ **submission laptop: 128.9 s median warm, worst 150.9 s (cold).** Development machine: 72.9 s median warm with write-audit-publish (A/B; old code 82.4 s); 80.3 / 81.0 s median in the timing sets, cold 85.6 / 88.3 s; first run after a host reboot 163.8 s (12-15; 215.9 s before the partial promotion refresh) | ✅ development machine: **136.4 s median warm, 138.7 s after a container restart** with write-audit-publish; before it 160.3 / 188.9 s, and 220.8 s before the partial promotion refresh. ❌ Laptop: **unfinished after > 209 s** (lower bound; estimate 215–240 s) |
 | Every raw row reconciled | ✅ | ✅ |
 | Results identical to an independent implementation | ✅ 0 differences (74 × 16) | ✅ 0 differences |
 | Single-machine alternative inside 2 GiB | ✅ at the limit (54.8 s) | ❌ OOM; ✅ in 6 GiB (158 s) |
@@ -499,8 +499,12 @@ should not be used.
 A first attempt (`status: failed`, 69.7 s in `timings.jsonl`) stopped at once on a path error in my command: the
 data folders were given as bare names, not full paths. Nothing was written.
 
-**The 3× month on the laptop remains an estimate:** 136.4 s × 1.59–1.77 (the 1× slowdown, 128.9 / 81.0 s and
-128.9 / 72.9 s) ≈ **215–240 s**. Given what the full rebuild showed, the real figure could be higher.
+**The 3× month on the laptop misses the target: measured as a lower bound.** One cold run of
+`./kloudkart rebuild --month 2025-12` on `kk_3x` was started at 16:24:23 and stopped by hand before submission. Its
+Spark event log was still being written at 16:27:52 with 4 stages completed, so it had run **at least 209 s
+(3 min 29 s) without finishing**, past the 180-s target (`work/evidence/local/volume_3x/month_2025-12_laptop_cold.log`;
+run `rebuild-20261220T162451-ea9a6f`, marked `ABANDONED`, its audit branch dropped). This agrees with the estimate
+from the 1× slowdown, 136.4 s × 1.59–1.77 ≈ 215–240 s; the full time was not measured.
 
 On the development machine, the month's first run after
 a machine reboot was the tightest case: 163.8 s on 12-15 (215.9 s before the partial promotion refresh), almost all

@@ -20,7 +20,7 @@ triple (3×, 322.6M events: the full history plus a scale-2.0 copy, because the 
 | A. Pandas script, unchanged, 2 CPU / 2 GiB | `tools/measure_container.py` | ❌ OOM after 27 s; largest surviving scale 0.04 | not run: fails at 1× |
 | A′. Same script on a "bigger laptop", 4 CPU / 6 GiB | same | ❌ OOM; largest surviving scale 0.1 | not run |
 | B. Single-machine rewrite (pyarrow + numpy, column pruning, window filtering), 2 CPU / 2 GiB | `work/alternative/promo_report_lowmem.py` | ✅ 54.8 s, peak 2.00 GiB (at the limit) | ❌ OOM after 131 s; ✅ 158.3 s on 4 CPU / 6 GiB, again at the limit |
-| C. Spark local mode + Iceberg, 4 CPU / 6 GiB | `./kloudkart rebuild --full` / `--month` | ✅ laptop: rebuild **919.5 s** median warm (worst 1,156.3 s), month **128.9 s**; development machine: 492 s and 72.9 s | ✅ correct and reconciled; development machine: rebuild **1,668 s (misses 20 min)**, month **136.4 s (holds 3 min)**; laptop: rebuild **7,294 s (2 h 2 min), measured**, month estimated 215–240 s (both miss) |
+| C. Spark local mode + Iceberg, 4 CPU / 6 GiB | `./kloudkart rebuild --full` / `--month` | ✅ laptop: rebuild **919.5 s** median warm (worst 1,156.3 s), month **128.9 s**; development machine: 492 s and 72.9 s | ✅ correct and reconciled; development machine: rebuild **1,668 s (misses 20 min)**, month **136.4 s (holds 3 min)**; laptop: rebuild **7,294 s (2 h 2 min), measured**, month unfinished after > 209 s (lower bound; both miss) |
 
 A's memory grows by 0.31–0.32 GiB per million events: about 35 GiB at 1× and 100 GiB at 3× (extrapolated). B's
 report matches Spark's promotion table on all 74 promotions and 16 metrics at 1× and at 3× (`tools/compare_alt.py`,
