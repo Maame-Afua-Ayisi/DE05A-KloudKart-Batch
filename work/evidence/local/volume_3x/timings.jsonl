@@ -1,0 +1,2 @@
+{"label": "full_laptop_cold", "status": "failed", "wall_seconds": 69.747, "git": "54c54a6", "namespace": "kk_3x", "cache_dropped": "docker-vm", "free_gb_before": 749, "finished_utc": "2026-12-20T14:20:41Z"}
+{"label": "full_laptop_cold", "status": "ok", "wall_seconds": 7293.932, "git": "54c54a6", "namespace": "kk_3x", "cache_dropped": "docker-vm", "free_gb_before": 749, "finished_utc": "2026-12-20T16:23:21Z"}

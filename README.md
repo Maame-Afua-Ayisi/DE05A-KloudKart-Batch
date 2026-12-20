@@ -25,7 +25,7 @@
 | Reconciliation | 107,923,388 raw events = 107,493,893 curated + 429,495 duplicates; 5,310,290 raw order lines = 5,089,479 + 220,811 superseded |
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
-| Spark full rebuild | **919.5 s (15.3 min)** median warm at 1× on the submission laptop (1 cold + 3 warm; worst 1,156.3 s; target 1,200 s); 492 s on the development machine (A/B with write-audit-publish). At 3×: **1,668 s on the development machine (misses)**; estimated 48–52 min on the laptop |
+| Spark full rebuild | **919.5 s (15.3 min)** median warm at 1× on the submission laptop (1 cold + 3 warm; worst 1,156.3 s; target 1,200 s); 492 s on the development machine (A/B with write-audit-publish). At 3×: **1,668 s on the development machine (misses)**; **7,294 s (2 h 2 min) on the laptop**, measured, cold |
 | Spark one month | **128.9 s (2.1 min)** median warm at 1× on the laptop (cold 150.9 s; target 180 s); 72.9 s on the development machine. At 3×: **136.4 s** median warm, 138.7 s after a container restart on the development machine (holds); estimated 215–240 s on the laptop (would miss) |
 | Change requests | CR-1 (`correction_reason`) and CR-2 (day partitions) applied in place: events data files untouched, 1 of 24 order-line files rewritten |
 | Incidents | 4 real (disk full twice; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
@@ -34,16 +34,15 @@
 
 - Everything runs in the lab's Docker Compose environment: Spark 4 CPUs / 6 GB, and the Pandas "laptop" at
   2 CPUs / 2 GB, no swap.
-- `docker-compose.yml` is the provided one, with one change: the image can be overridden with `SPARK_IMAGE` in
-  `.env`.
-  - The pinned image (`quay.io/jupyter/pyspark-notebook:2026-07-13`) could not be pulled from this build
-    environment: quay.io was blocked by its network proxy.
-  - An equivalent image was built from `docker/Dockerfile` (Spark 4.1.2, Java 21, Python venv) and used through
-    `SPARK_IMAGE=kk-pyspark:4.1.2`. The resource limits are unchanged and were verified with `docker inspect`
-    (`docs/runtime_report.md`, "Method"). The development-machine measurements used it.
-  - The final 1× timings were re-taken on the submission laptop (Windows, Docker Desktop) with the pinned image
-    itself (`work/evidence/local/final/`).
-- `.env` holds the cohort, the Jupyter token and that image name. It is **not committed**; `.env.example` shows
+- **It runs on the pinned image**, `quay.io/jupyter/pyspark-notebook:2026-07-13`, pulled as normal
+  (`work/evidence/local/final/image.txt`). The final 1× timings and the 3× laptop run were taken on it.
+- `docker-compose.yml` is the provided one, with one optional change: the image can be overridden with `SPARK_IMAGE`
+  in `.env`. Leave it unset to use the pinned image.
+  - Why the option exists: the earlier development machine could not reach quay.io (blocked by its network proxy),
+    so the measurements made there used an equivalent image built from `docker/Dockerfile` (Spark 4.1.2, Java 21,
+    Python venv), selected with `SPARK_IMAGE=kk-pyspark:4.1.2`. The resource limits are the same either way and
+    were verified with `docker inspect` (`docs/runtime_report.md`, "Method").
+- `.env` holds the cohort and the Jupyter token (and `SPARK_IMAGE`, only if you override the image). It is **not committed**; `.env.example` shows
   the variables.
 
 ```bash

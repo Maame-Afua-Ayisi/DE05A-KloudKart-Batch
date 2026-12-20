@@ -69,7 +69,7 @@ from `.env` and run `docker compose up -d`. The final 1× timings (§3.0) were t
 | **Full rebuild, 1×, submission laptop**, final code, timing set (1 cold + 3 warm), 17 Dec | 4 | **919.5 s (15.3 min)** | — | 1,156.3 s (warm1; cold 1,024.8 s) | ✅ < 1,200 s (44 s margin on the worst run) |
 | Full rebuild, 1×, submission laptop, 16 Dec set stopped after warm1 | 2 | — | — | 950.3 s (cold); warm1 888.0 s | ✅ |
 | **One month (2025-12, largest), 1×, submission laptop**, timing set, 17 Dec | 4 | **128.9 s (2.1 min)** | — | 150.9 s (cold) | ✅ < 180 s |
-| Full rebuild, 3×, submission laptop | — | *estimate* 2,860–3,120 s (48–52 min) | — | — | ❌ estimate (§5), not run |
+| **Full rebuild, 3×, submission laptop**, cold, 20 Dec | 1 | **7,293.9 s (2 h 2 min)** | — | 7,293.9 s | ❌ missed by 1 h 42 min (§5) |
 | One month, 3×, submission laptop | — | *estimate* 215–240 s | — | — | ❌ estimate (§5): would likely miss |
 | Dev machine: full rebuild, 1×, final code (write-audit-publish), A/B warm | 3 | 492.2 s (8.2 min) | — | 541.2 s | ✅ < 1,200 s |
 | Dev machine: full rebuild, 1×, final code, timing set (1 cold + 3 warm) | 4 | 535.8 s | — | 541.7 s (cold 498.3 s) | ✅ |
@@ -460,7 +460,7 @@ grows with the whole history, not with the month.
 
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
-| Full rebuild < 20 min | ✅ **submission laptop: 919.5 s median warm, worst 1,156.3 s** (one earlier first run 1,229 s). Development machine: 492 s median warm with write-audit-publish (A/B; old code 617 s back to back); earlier sets 521 / 593 s, cold 498–655 s | ❌ development machine: **1,668 s (27.8 min)** with write-audit-publish, single cold run (12-15); 1,762 s before it. Laptop: *estimated* 48–52 min |
+| Full rebuild < 20 min | ✅ **submission laptop: 919.5 s median warm, worst 1,156.3 s** (one earlier first run 1,229 s). Development machine: 492 s median warm with write-audit-publish (A/B; old code 617 s back to back); earlier sets 521 / 593 s, cold 498–655 s | ❌ development machine: **1,668 s (27.8 min)** with write-audit-publish, single cold run (12-15); 1,762 s before it. Laptop: **7,294 s (2 h 2 min)**, measured, cold |
 | One-month reprocess < 3 min | ✅ **submission laptop: 128.9 s median warm, worst 150.9 s (cold).** Development machine: 72.9 s median warm with write-audit-publish (A/B; old code 82.4 s); 80.3 / 81.0 s median in the timing sets, cold 85.6 / 88.3 s; first run after a host reboot 163.8 s (12-15; 215.9 s before the partial promotion refresh) | ✅ development machine: **136.4 s median warm, 138.7 s after a container restart** with write-audit-publish; before it 160.3 / 188.9 s, and 220.8 s before the partial promotion refresh. ❌ Laptop: *estimated* 215–240 s |
 | Every raw row reconciled | ✅ | ✅ |
 | Results identical to an independent implementation | ✅ 0 differences (74 × 16) | ✅ 0 differences |
@@ -470,17 +470,43 @@ grows with the whole history, not with the month.
 slowest run at 96%, and one earlier first run 29 s over; the month at 72% (median) and 84% (slowest). On the development
 machine both sat at about 40% of the budget.
 
-**Laptop estimates at 3×.** The development machine's 3× runs, scaled by how much slower the laptop was on the same
-1× work: full 1,668.1 s × 1.72–1.87 (timing set 919.5 / 535.8 s; A/B 919.5 / 492.2 s) ≈ **2,860–3,120 s (48–52 min)**;
-month 136.4 s × 1.59–1.77 (128.9 / 81.0 s; 128.9 / 72.9 s) ≈ **215–240 s**. This assumes the slowdown stays the same
-at 3×, which was not measured. On this laptop the 3× rebuild would need about 2.4–2.6× the compute.
+**3× full rebuild on the submission laptop, measured 2026-12-20** (one cold run, `kk_3x`,
+`KK_DATA_ROOT=/home/jovyan/data/history,/home/jovyan/data/scale_2.0`; `work/evidence/local/volume_3x/`:
+`full_laptop_cold.log`, stage report `full_laptop_cold.md`, `timings.jsonl`): **SUCCEEDED in 7,293.9 s wall
+(2 h 2 min; job 6,965.1 s), against a 20-minute target.** Every raw row reconciled, the same 13 lines as on the
+development machine: 323,925,352 raw = 322,632,715 curated + 1,292,637 duplicates; 15,931,445 order lines =
+15,270,191 + 661,254 superseded.
+
+| Stage | Development machine, 3× | Laptop, 3× | Ratio |
+|---|---|---|---|
+| Raw scan + map (621 tasks) | 344.0 s | 450.7 s | 1.3× |
+| Event de-duplication (64 tasks) | 428.8 s | **4,114.3 s** | **9.6×** |
+| Event write (`overwrite`, 69 tasks) | 344.5 s | 1,045.7 s | 3.0× |
+| Spill over the run (memory / disk) | | 66.4 GiB / 8.1 GiB | |
+
+The earlier estimate (48–52 min, scaling the development machine's 3× run by the laptop's 1× slowdown) was far too
+low. **The slowdown is not constant: it is memory.** At 1× the laptop was 1.5–2× slower on every stage (§3.0). At 3×
+the de-duplication no longer fits in execution memory: it spilled 62 GiB in memory and 8 GiB to disk, the container
+sat at 5.7 of its 6 GiB, and the stage took 68.6 minutes, 56% of the run. On this laptop a 3× rebuild therefore needs
+**more memory first**, not only more cores: about 6× the time budget is missing (7,294 / 1,200 s).
+
+**One difference not explained:** this run's reconciliation reports **0** Finance corrections applied, where the
+development machine's 3× run and every laptop 1× run report 1,884. Row counts are identical; the promotion table in
+`kk_3x` was not compared, so the 3× promotion figures on the laptop should not be used. The timing is unaffected
+(corrections are a small join).
+
+A first attempt (`status: failed`, 69.7 s in `timings.jsonl`) stopped at once on a path error in my command: the
+data folders were given as bare names, not full paths. Nothing was written.
+
+**The 3× month on the laptop remains an estimate:** 136.4 s × 1.59–1.77 (the 1× slowdown, 128.9 / 81.0 s and
+128.9 / 72.9 s) ≈ **215–240 s**. Given what the full rebuild showed, the real figure could be higher.
 
 On the development machine, the month's first run after
 a machine reboot was the tightest case: 163.8 s on 12-15 (215.9 s before the partial promotion refresh), almost all
 of the extra in start-up while the storage reads files for the first time. **At 3× there, the month holds and the rebuild misses.** The partial promotion
 refresh and write-audit-publish together brought the 3× month from 220.8 s to 136–139 s, including straight after a
 container restart. The rebuild target needs more compute: with write-audit-publish the 3× rebuild took 1,668 s (one cold run; 1,762 s
-before it), 7.8 minutes over. About 1.4× more compute would be needed there, and about 2.4–2.6× on the laptop (ADR-001).
+before it), 7.8 minutes over. About 1.4× more compute would be needed there; on the laptop, measured at 7,294 s, more memory first (ADR-001).
 
 ## Before / after
 

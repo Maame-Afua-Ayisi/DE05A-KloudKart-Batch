@@ -42,8 +42,8 @@ not exist.
 
 1. **Do not pay for a cluster, but plan a larger machine now.** One ordinary machine does all of the above today,
    with little to spare: about 30% more data will push a full rebuild past 20 minutes. At triple today's data the
-   figures stay correct, but on this machine a full rebuild would take an estimated 50 minutes and a month
-   3½ to 4. The fix is one larger machine, with roughly two and a half times the processing power and more memory,
+   figures stay correct, but on this machine a full rebuild took two hours (tested), and a month would take an
+   estimated 3½ to 4 minutes. The fix is one larger machine, with much more memory first and more processing power,
    not a cluster, which would add cost and running effort we do not need.
    Bigger laptops would not have rescued the old report: it still ran out of memory on a machine three times larger.
    A slimmed-down version of it fits a laptop today, but only just, and fails at triple.
