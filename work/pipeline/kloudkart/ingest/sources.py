@@ -51,7 +51,8 @@ def click_dirs(root: str, month: str | None, late_days: int) -> list[str]:
             if start <= day < last_arrival:
                 keep.append(d)
         else:  # year=YYYY/month=MM, one folder per arrival month
-            y = int(name[5:9]); m = int(name.split("month=")[1])
+            y = int(name[5:9])
+            m = int(name.split("month=")[1])
             first = dt.date(y, m, 1)
             if start <= first < last_arrival:
                 keep.append(d)

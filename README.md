@@ -53,7 +53,15 @@ docker compose run --rm spark python /home/jovyan/tools/generate_history.py --co
 
 ## Commands
 
-Every job runs inside the Spark container through `./kloudkart`:
+Every job runs inside the Spark container through `./kloudkart`. On a new setup (or a new namespace), run them in
+this order:
+
+1. `./kloudkart rebuild --full`: builds every curated table.
+2. `./kloudkart corrections`: loads Finance's list and applies it. A rebuild re-applies the corrections already
+   loaded, so a namespace where this step never ran has none: its reconciliation shows "Finance correction
+   applied 0" (this happened on the laptop's `kk_3x`, `docs/runtime_report.md` §5).
+3. `./kloudkart test`, then `./kloudkart maintenance` weekly.
+
 
 | Command | What it does |
 |---|---|
@@ -70,7 +78,8 @@ Every job runs inside the Spark container through `./kloudkart`:
 
 Environment variables passed through:
 
-- `KK_DATA_ROOT`: raw exports; comma-separated for stacked volume tests.
+- `KK_DATA_ROOT`: raw exports, as **full paths inside the container**; comma-separated for stacked volume tests,
+  e.g. `/home/jovyan/data/history,/home/jovyan/data/scale_2.0` (bare folder names fail: the path is not found).
 - `KK_NAMESPACE`: catalog namespace (default `kk`).
 - `KK_LATE_DAYS`: late-arrival window (default 7).
 - `KK_SPARK_CONF`: `k=v;k=v` overrides, used for tuning experiments only.
@@ -96,6 +105,7 @@ Three layers: **documents** (`docs/`, what gets read and graded), **code** (`klo
 lab05a/
 ├── README.md                    this file
 ├── kloudkart                    the one command: ./kloudkart <job>  (runs work/pipeline/... inside the Spark container)
+├── requirements.txt             pinned Python libraries (as in the pinned image; nothing to install by hand)
 │
 ├── docs/                        DELIVERABLES
 │   ├── data_findings.md           ranked data problems, reconciliation, decoys
@@ -170,8 +180,9 @@ reorganised into `work/pipeline/` on that date without changing its behaviour (a
 
 - The development-machine measurements used a substitute image, because the pinned one could not be pulled there
   (see Environment). The final 1× timings were re-taken on the pinned image itself
-  (`work/evidence/local/final/image.txt`), but the Pandas baseline was not re-run on it; its library versions may
-  differ from ours (pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5, Spark 4.1.2). The learning path mentions Spark
+  (`work/evidence/local/final/image.txt`), but the Pandas baseline was not re-run on it. The two images' Python
+  libraries differ: the pinned image has pandas 2.2.3, pyarrow 24.0.0 and numpy 2.4.6 (`requirements.txt`); the
+  substitute had pandas 3.0.6, pyarrow 23.0.1 and numpy 2.5.5. Both run Spark 4.1.2. The learning path mentions Spark
   4.1.3; the compose file pins 4.1.2.
 - The instructor runs the two drills after submission; their postmortems will be added then. `postmortems/` holds
   three real incidents and rehearsals of both drills, each marked as such.

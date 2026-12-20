@@ -1,0 +1,10 @@
+# Python libraries the project runs with, as found inside the pinned image
+# quay.io/jupyter/pyspark-notebook:2026-07-13 (checked 2026-12-20 with `pip list` in the spark container).
+# Every job runs inside that container, so nothing here needs installing by hand: Spark and these libraries come
+# with the image, and `./kloudkart test` installs the pinned pytest when it is missing.
+# Use this file only to reproduce the environment outside Docker (Python 3.13, Java 21).
+pyspark==4.1.2
+pyarrow==24.0.0
+pandas==2.2.3
+numpy==2.4.6
+pytest==9.2.0

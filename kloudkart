@@ -26,7 +26,7 @@ case "$job" in
   # put the first on the path and install the second for the user if missing. No-ops on docker/Dockerfile's image.
   test) exec docker compose exec -T "${envs[@]}" spark bash -c 'cd /home/jovyan/work &&
           export PYTHONPATH="$SPARK_HOME/python:$(ls "$SPARK_HOME"/python/lib/py4j-*-src.zip)${PYTHONPATH:+:$PYTHONPATH}" &&
-          { python -c "import pytest" 2>/dev/null || python -m pip install --user -q pytest; } &&
+          { python -c "import pytest" 2>/dev/null || python -m pip install --user -q "pytest==9.2.0"; } &&
           python -m pytest -q tests' ;;
   # commands/: jobs that write to the curated tables
   rebuild)         script=commands/rebuild ;;

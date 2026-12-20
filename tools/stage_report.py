@@ -54,8 +54,11 @@ def main():
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     tot = {"in": 0, "sr": 0, "sw": 0, "sm": 0, "sd": 0}
     for s in stages:
-        tot["in"] += s["inputBytes"]; tot["sr"] += s["shuffleReadBytes"]; tot["sw"] += s["shuffleWriteBytes"]
-        tot["sm"] += s["memoryBytesSpilled"]; tot["sd"] += s["diskBytesSpilled"]
+        tot["in"] += s["inputBytes"]
+        tot["sr"] += s["shuffleReadBytes"]
+        tot["sw"] += s["shuffleWriteBytes"]
+        tot["sm"] += s["memoryBytesSpilled"]
+        tot["sd"] += s["diskBytesSpilled"]
     for s in sorted(stages, key=lambda x: -x["executorRunTime"])[: a.top]:
         q = get(f"/applications/{aid}/stages/{s['stageId']}/{s['attemptId']}/taskSummary?quantiles=0.5,1.0")
         p50, mx = q["executorRunTime"][0] / 1000, q["executorRunTime"][1] / 1000
