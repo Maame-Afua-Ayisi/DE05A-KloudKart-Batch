@@ -126,7 +126,9 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 
 - **What it is:** 158,437 curated lines (GHS 185.6M) are `returned`. Adwoa's report drops `cancelled` but keeps
   `returned`.
-- **How I detected it:** Reading the report's status filter against the status values present.
+- **How I detected it:** Reading the report's status filter against the status values present: the script drops
+  only `cancelled` (`analyst_promo_report.py`, line 65), while `returned` lines exist (`status_overall` in
+  `work/evidence/diagnosis/history.json`).
 - **Scale:** All 74 promotions.
 - **Effect on the client's number:** GHS 14.7M of promotion revenue was for goods that came back.
 - **What I did about it:** `counts_as_sale` = status not in (cancelled, returned). Returned lines stay in the table,
@@ -137,7 +139,8 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 
 - **What it is:** About 70% of lines are `pending` when the order is 2–6 days older than its export, 0% at 7 days
   or more. 554,092 curated lines (GHS 698.4M) still carry the status from their only export.
-- **How I detected it:** Status share by the gap between order date and export date.
+- **How I detected it:** Status share by the gap between order date and export date (`pending_by_days_before_export`
+  in `work/evidence/diagnosis/history.json`).
 - **Scale:** 554,092 lines, concentrated in the most recent weeks of each export.
 - **Effect on the client's number:** November 2025, the only re-exported month, shows how pending lines end:
   28,123 delivered (90.7%), 1,751 cancelled (5.6%), 1,138 returned (3.7%). So about 1 pending line in 11 is not a
@@ -164,7 +167,9 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 
 - **What it is:** Platform prices are integer pesewas (`price_pesewas` 2399 for a 23.99 GHS product); legacy prices
   are cedis.
-- **How I detected it:** Footer types per file family; shown price against the catalogue's list price.
+- **How I detected it:** Footer types per file family (schema contracts, `work/pipeline/kloudkart/ingest/contracts.py`);
+  shown price against the catalogue's list price (`event_price_to_list_ratio`,
+  `raw_platform_price_pesewas_sample_vs_list` in `work/evidence/diagnosis/history.json`).
 - **Scale:** Every platform-era event with a price.
 - **Effect on the client's number:** Adwoa's report does not use event prices, so it is unaffected today. Any
   "average price shown" across the switch would be 100× too high for the platform era.
@@ -177,7 +182,8 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 - **What it is:** Anonymous visitors are null in 11,048,623 legacy events and customer 0 in 22,725,749 platform
   events. Order customers are digits in legacy exports (1,594,772 lines) and `C0000123` text in platform exports
   (3,715,518 lines).
-- **How I detected it:** Footer types per family; customer value counts.
+- **How I detected it:** Footer types per family; customer value counts (`customer_id_formats`,
+  `legacy_customer_null_rows`, `platform_customer_zero_rows` in `work/evidence/diagnosis/history.json`).
 - **Scale:** Every row after the switch.
 - **Effect on the client's number:** Counted naively, customer 0 is the "biggest customer" with 22.7M events, and
   order and event customers do not join across the switch.
@@ -190,7 +196,8 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 - **What it is:** Platform events arrive 0–7 days after they happen (62.9M the same day, 7.9M one day late, 124
   seven days late). Legacy monthly folders hold 158,061 events from the previous month. In total 503,672 events
   sit in a later month's folder.
-- **How I detected it:** Event date against arrival folder date.
+- **How I detected it:** Event date against arrival folder date (`arrival_delay_platform_days`,
+  `legacy_folder_vs_event_month`, `events_landing_in_later_month_folder` in `work/evidence/diagnosis/history.json`).
 - **Scale:** 503,672 events.
 - **Effect on the client's number:** A month rebuilt from its own folders only would miss up to 0.5M events, and the
   next month's rebuild would never pick them up.
@@ -203,7 +210,8 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 
 - **What it is:** Customer 100001 has 37,135 lines with an average quantity of 109.9 (maximum 200). Every other
   customer has at most 7 units on a line.
-- **How I detected it:** Quantity distribution by customer.
+- **How I detected it:** Quantity distribution by customer (`quantity_distribution`, `top_customers_by_quantity` in
+  `work/evidence/diagnosis/history.json`).
 - **Scale:** 35.4% of all counted sales; 34.9% of promotion-coded sales; 56.6% of FS2602A's revenue.
 - **Effect on the client's number:** Its share is no higher in promotions, so it does not distort lifts. It does
   inflate any "average basket".
@@ -214,7 +222,8 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 ### F-12: Free gifts are zero-priced lines — Severity: Context
 
 - **What it is:** 11,637 `FREEGIFT` lines priced at 0.00, the only lines whose price differs from list price.
-- **How I detected it:** Line price against list price.
+- **How I detected it:** Line price against list price (`unit_price_vs_list`, `free_gift_lines` in
+  `work/evidence/diagnosis/history.json`).
 - **Scale:** GHS 739,557 at list price inside promotion windows.
 - **Effect on the client's number:** No revenue, so not an error, but a real cost: a report that ignores them
   overstates what a promotion earned.
@@ -225,7 +234,7 @@ exactly the event total the generator printed for this cohort and scale (`work/e
 ### F-13: The storefront was dark for two days at the switch — Severity: Context for baselines
 
 - **What it is:** 12–13 Jul 2025 have 258 and 87 events, against about 150,000 on a normal day.
-- **How I detected it:** Events per day.
+- **How I detected it:** Events per day (`events_per_day_around_cutover` in `work/evidence/diagnosis/history.json`).
 - **Scale:** 2 days.
 - **Effect on the client's number:** Used as comparison days, either would make any promotion look enormous.
 - **What I did about it:** A comparison day must have at least 20% of the median day's events; "has events" is not
