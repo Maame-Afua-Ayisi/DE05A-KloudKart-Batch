@@ -38,7 +38,7 @@ and 2 GB for the Pandas baseline):
 | | Spark | Pandas "laptop" |
 |---|---|---|
 | Container limits (verified with `docker inspect`) | 4 CPUs (NanoCpus 4e9), 6 GiB memory = memory+swap (no swap), shm 1 GiB | 2 CPUs, 2 GiB, no swap |
-| Software | Spark 4.1.2 local[*], Java 21, Iceberg 1.11.0 runtime, Hadoop catalog `lake` | pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5 |
+| Software | Spark 4.1.2 local[*], Java 21, Iceberg 1.11.0 runtime, Hadoop catalog `lake` | substitute image (Pandas measurements): pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5; pinned image: pandas 2.2.3, pyarrow 24.0.0, numpy 2.4.6 |
 | Image, development machine | `kk-pyspark:4.1.2`, built from `docker/Dockerfile`: the pinned quay.io image could not be pulled there. Same limits, same compose file | same image |
 | Image, submission laptop | the pinned `quay.io/jupyter/pyspark-notebook:2026-07-13` (`work/evidence/local/final/image.txt`; the Spark log shows its Ubuntu build of Java 21.0.11) | not re-run |
 | Host, development machine | Linux, 15 GiB RAM, local SSD; one experiment at a time | |

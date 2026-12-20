@@ -76,6 +76,6 @@ column 'event_type' (string) is missing; new column(s) ['event_name'] present - 
 | Action | Status |
 |---|---|
 | Drill script: the new arrival uses a folder name the history does not have (2026-10-06, inside September's late window); it refuses if that name exists in the raw history, if the drill folder already exists, or if the real path of the file is outside the drill folder | done |
-| Verify the raw history *from outside* any drill, before and after, by count and by "nothing newer than generation" | done, and rehearsed (`run3_after_symlink_fix/`) |
+| Verify the raw history *from outside* any drill, before and after, by count and by "nothing newer than generation" | done, and rehearsed (`work/evidence/drills/b_column_changed/run3_after_symlink_fix/`) |
 | Never use `exist_ok=True` when creating a folder that must be new | done in the drill script |
 | Drill-B postmortem: its "generator files untouched" statement was wrong at the time; corrected with a pointer here | done |
